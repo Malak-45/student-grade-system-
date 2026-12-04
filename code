@@ -1,0 +1,419 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <limits>
+#include <iomanip>
+
+using namespace std;
+
+// ==========================================
+// Class 1: SubjectGrade
+// ==========================================
+
+class SubjectGrade
+{
+private:
+    string subjectName;
+    double grade;
+
+public:
+
+    SubjectGrade(string subject, double g)
+    {
+        subjectName = subject;
+        grade = g;
+    }
+
+    string getSubjectName()
+    {
+        return subjectName;
+    }
+
+    double getGrade()
+    {
+        return grade;
+    }
+
+    void displayGrade()
+    {
+        cout << "  " << subjectName << " : "
+             << grade << endl;
+    }
+};
+
+
+// ==========================================
+// Class 2: Student
+// ==========================================
+
+class Student
+{
+private:
+    int id;
+    string name;
+
+    vector<SubjectGrade> grades;
+
+public:
+
+    // Constructor
+    Student(int studentId, string studentName)
+    {
+        id = studentId;
+        name = studentName;
+    }
+
+    // Get Student ID
+    int getId()
+    {
+        return id;
+    }
+
+    // Get Student Name
+    string getName()
+    {
+        return name;
+    }
+
+    // Add Subject Grade
+    bool addGrade(string subject, double grade)
+    {
+        // Check if subject already exists
+        for (int i = 0; i < grades.size(); i++)
+        {
+            if (grades[i].getSubjectName() == subject)
+            {
+                return false;
+            }
+        }
+
+        grades.push_back(SubjectGrade(subject, grade));
+
+        return true;
+    }
+
+    // Calculate Average
+    double calculateAverage()
+    {
+        if (grades.empty())
+        {
+            return 0;
+        }
+
+        double total = 0;
+
+        for (int i = 0; i < grades.size(); i++)
+        {
+            total += grades[i].getGrade();
+        }
+
+        return total / grades.size();
+    }
+
+    // Calculate Letter Grade
+    char calculateLetterGrade()
+    {
+        double average = calculateAverage();
+
+        if (average >= 85)
+            return 'A';
+
+        else if (average >= 75)
+            return 'B';
+
+        else if (average >= 65)
+            return 'C';
+
+        else if (average >= 50)
+            return 'D';
+
+        else
+            return 'F';
+    }
+
+    // Display Student Report
+    void displayReport()
+    {
+        cout << "\n================================\n";
+
+        cout << "Student ID: " << id << endl;
+        cout << "Student Name: " << name << endl;
+
+        cout << "Subject Grades:\n";
+
+        if (grades.empty())
+        {
+            cout << "No grades recorded yet.\n";
+        }
+
+        else
+        {
+            for (int i = 0; i < grades.size(); i++)
+            {
+                grades[i].displayGrade();
+            }
+
+            cout << fixed << setprecision(2);
+
+            cout << "Average: " << calculateAverage() << endl;
+
+            cout << "Letter Grade: "
+                 << calculateLetterGrade() << endl;
+        }
+
+        cout << "================================\n";
+    }
+};
+
+
+// ==========================================
+// Class 3: StudentGradesSystem
+// ==========================================
+
+class StudentGradesSystem
+{
+private:
+    vector<Student> students;
+
+    // Search for Student by ID
+    int findStudent(int studentId)
+    {
+        for (int i = 0; i < students.size(); i++)
+        {
+            if (students[i].getId() == studentId)
+            {
+                return i;
+            }
+        }
+
+        return -1;
+    }
+
+public:
+
+    // Add New Student
+    void addStudent()
+    {
+        int id;
+        string name;
+
+        cout << "\nEnter Student ID: ";
+        cin >> id;
+
+        if (id <= 0)
+        {
+            cout << "Invalid ID!\n";
+            return;
+        }
+
+        if (findStudent(id) != -1)
+        {
+            cout << "Student ID already exists!\n";
+            return;
+        }
+
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Enter Student Name: ";
+        getline(cin, name);
+
+        if (name.empty())
+        {
+            cout << "Invalid name!\n";
+            return;
+        }
+
+        students.push_back(Student(id, name));
+
+        cout << "Student added successfully!\n";
+    }
+
+
+    // Record Student Grade
+    void recordGrade()
+    {
+        int id;
+        string subject;
+        double grade;
+
+        cout << "\nEnter Student ID: ";
+        cin >> id;
+
+        int index = findStudent(id);
+
+        if (index == -1)
+        {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+        cout << "Enter Subject Name: ";
+        getline(cin, subject);
+
+        if (subject.empty())
+        {
+            cout << "Invalid subject name!\n";
+            return;
+        }
+
+        cout << "Enter Grade (0 - 100): ";
+        cin >> grade;
+
+        if (cin.fail())
+        {
+            cin.clear();
+            cin.ignore(numeric_limits<streamsize>::max(), '\n');
+
+            cout << "Invalid grade!\n";
+            return;
+        }
+
+        if (grade < 0 || grade > 100)
+        {
+            cout << "Grade must be between 0 and 100!\n";
+            return;
+        }
+
+        bool added = students[index].addGrade(subject, grade);
+
+        if (added)
+        {
+            cout << "Grade recorded successfully!\n";
+        }
+
+        else
+        {
+            cout << "This subject already has a recorded grade!\n";
+        }
+    }
+
+
+    // Display One Student Report
+    void displayStudentReport()
+    {
+        int id;
+
+        cout << "\nEnter Student ID: ";
+        cin >> id;
+
+        int index = findStudent(id);
+
+        if (index == -1)
+        {
+            cout << "Student not found!\n";
+            return;
+        }
+
+        students[index].displayReport();
+    }
+
+
+    // Display All Students Reports
+    void displayAllReports()
+    {
+        if (students.empty())
+        {
+            cout << "\nNo students available!\n";
+            return;
+        }
+
+        cout << "\n========== CLASS REPORT ==========\n";
+
+        for (int i = 0; i < students.size(); i++)
+        {
+            students[i].displayReport();
+        }
+
+        cout << "\n========== END OF REPORT ==========\n";
+    }
+
+
+    // Display Report Menu
+    void displayReportMenu()
+    {
+        int choice;
+
+        cout << "\n===== Report Menu =====\n";
+        cout << "1. Display One Student Report\n";
+        cout << "2. Display All Students Reports\n";
+        cout << "Choose: ";
+
+        cin >> choice;
+
+        if (choice == 1)
+        {
+            displayStudentReport();
+        }
+
+        else if (choice == 2)
+        {
+            displayAllReports();
+        }
+
+        else
+        {
+            cout << "Invalid choice!\n";
+        }
+    }
+
+
+    // Main Menu
+    void run()
+    {
+        int choice;
+
+        do
+        {
+            cout << "\n================================\n";
+            cout << "       STUDENT GRADES SYSTEM\n";
+            cout << "================================\n";
+
+            cout << "1. Add Student\n";
+            cout << "2. Record Grade\n";
+            cout << "3. Display Report\n";
+            cout << "4. Exit\n";
+
+            cout << "Choose an option: ";
+            cin >> choice;
+
+            switch (choice)
+            {
+                case 1:
+                    addStudent();
+                    break;
+
+                case 2:
+                    recordGrade();
+                    break;
+
+                case 3:
+                    displayReportMenu();
+                    break;
+
+                case 4:
+                    cout << "\nThank you for using the system!\n";
+                    break;
+
+                default:
+                    cout << "\nInvalid choice! Try again.\n";
+            }
+
+        } while (choice != 4);
+    }
+};
+
+
+// ==========================================
+// Main Function
+// ==========================================
+
+int main()
+{
+    StudentGradesSystem system;
+
+    system.run();
+
+    return 0;
+}
